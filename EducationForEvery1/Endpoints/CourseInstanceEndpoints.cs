@@ -31,6 +31,13 @@ public static class CourseInstanceEndpoints
             var items = await useCase.HandleAsync(ct);
             return Results.Ok(items);
         });
+
+        app.MapGet("/course-instances/{id:int}", async (GetCourseInstanceById useCase, int id, CancellationToken ct) =>
+        {
+            var item = await useCase.HandleAsync(id, ct);
+            return item is null ? Results.NotFound() : Results.Ok(item);
+        });
+
     }
 
     public record CourseInstanceCreateDto(

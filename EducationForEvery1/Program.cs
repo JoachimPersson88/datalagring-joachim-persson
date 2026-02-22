@@ -31,6 +31,7 @@ builder.Services.AddScoped<IEducationDbContext>(sp =>
 builder.Services.AddScoped<EnrollStudent>();
 builder.Services.AddScoped<CreateCourseInstance>();
 builder.Services.AddScoped<GetCourseInstances>();
+builder.Services.AddScoped<GetCourseInstanceById>();
 
 // ======================================================
 // API / SWAGGER
