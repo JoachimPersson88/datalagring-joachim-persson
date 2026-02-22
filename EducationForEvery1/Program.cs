@@ -6,16 +6,33 @@ using EducationForEvery1.Application.Abstractions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ======================================================
+// DATABASE
+// ======================================================
+// I vanlig körning (Development/Production) vill vi använda SQL Server.
+// I tester (Testing) vill vi INTE registrera SQL Server här, eftersom
+// TestApplication/WebApplicationFactory ersätter DbContext med InMemory.
 if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddDbContext<EducationDbContext>(options =>
         options.UseSqlServer(builder.Configuration.GetConnectionString("EducationDb")));
-
-    builder.Services.AddScoped<IEducationDbContext>(sp =>
-    sp.GetRequiredService<EducationDbContext>());
 }
 
+// Den gör att Application-lagret kan be om IEducationDbContext utan att
+// känna till Infrastructure-klassen EducationDbContext.
+// I tester finns EducationDbContext ändå (registreras i TestApplication).
+builder.Services.AddScoped<IEducationDbContext>(sp =>
+    sp.GetRequiredService<EducationDbContext>());
+
+// ======================================================
+// APPLICATION USE CASES / SERVICES
+// ======================================================
+// Use case för enrollment (din logik flyttad från endpointen)
 builder.Services.AddScoped<EnrollStudent>();
+
+// ======================================================
+// API / SWAGGER
+// ======================================================
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -24,6 +41,9 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
+// ======================================================
+// ENDPOINTS
+// ======================================================
 app.MapCourseEndpoints();
 app.MapStudentEndpoints();
 app.MapCourseInstanceEndpoints();
@@ -31,4 +51,5 @@ app.MapEnrollmentEndpoints();
 
 app.Run();
 
+// Viktigt för WebApplicationFactory<Program> i integrationstester
 public partial class Program { }
