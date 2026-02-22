@@ -26,7 +26,11 @@ public static class CourseInstanceEndpoints
             };
         });
 
-
+        app.MapGet("/course-instances", async (GetCourseInstances useCase, CancellationToken ct) =>
+        {
+            var items = await useCase.HandleAsync(ct);
+            return Results.Ok(items);
+        });
     }
 
     public record CourseInstanceCreateDto(
