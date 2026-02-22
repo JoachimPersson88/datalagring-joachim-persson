@@ -14,4 +14,8 @@
     <ProjectReference Include="..\EducationForEvery1.Domain\EducationForEvery1.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Courses\" />
+  </ItemGroup>
+
 </Project>

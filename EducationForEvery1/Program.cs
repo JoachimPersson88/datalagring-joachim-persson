@@ -40,7 +40,15 @@ builder.Services.AddScoped<DeleteCourseInstance>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", p =>
+        p.WithOrigins("http://localhost:5173")
+         .AllowAnyHeader()
+         .AllowAnyMethod());
+});
 var app = builder.Build();
+app.UseCors("Frontend");
 
 app.UseSwagger();
 app.UseSwaggerUI();
