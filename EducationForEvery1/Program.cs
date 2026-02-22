@@ -3,6 +3,7 @@ using EducationForEvery1.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using EducationForEvery1.Application.Enrollments;
 using EducationForEvery1.Application.Abstractions;
+using EducationForEvery1.Application.CourseInstances;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,8 +28,8 @@ builder.Services.AddScoped<IEducationDbContext>(sp =>
 // ======================================================
 // APPLICATION USE CASES / SERVICES
 // ======================================================
-// Use case för enrollment (din logik flyttad från endpointen)
 builder.Services.AddScoped<EnrollStudent>();
+builder.Services.AddScoped<CreateCourseInstance>();
 
 // ======================================================
 // API / SWAGGER

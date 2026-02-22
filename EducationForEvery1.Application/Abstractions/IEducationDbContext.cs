@@ -9,6 +9,7 @@ public interface IEducationDbContext
 {
     // DbSet<T> är EF Core's "tabeller" som vi kan query:a mot.
     DbSet<Student> Students { get; }
+    DbSet<Course> Courses { get; }
     DbSet<CourseInstance> CourseInstances { get; }
     DbSet<Enrollment> Enrollments { get; }
 
