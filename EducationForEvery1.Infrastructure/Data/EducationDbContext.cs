@@ -1,12 +1,12 @@
 ﻿using EducationForEvery1.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using EducationForEvery1.Application.Abstractions;
 
 namespace EducationForEvery1.Infrastructure.Data;
 
 // DbContext är EF Cores “huvudklass” för att prata med databasen.
 // Den representerar en “session”/enhet av arbete mot databasen.
-public class EducationDbContext : DbContext
-{
+public class EducationDbContext : DbContext, IEducationDbContext{
     // Konstruktor som tar emot DbContextOptions via DI (Dependency Injection).
     // Options innehåller t.ex. connection string + vilken provider (SQL Server) som används.
     public EducationDbContext(DbContextOptions<EducationDbContext> options)

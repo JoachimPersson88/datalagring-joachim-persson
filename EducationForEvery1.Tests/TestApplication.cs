@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Linq;
+using EducationForEvery1.Application.Abstractions;
 
 namespace EducationForEvery1.Tests;
 // TestApplication är en anpassad WebApplicationFactory som används för integrationstester.
@@ -35,8 +36,10 @@ public class TestApplication : WebApplicationFactory<Program>
             }
             // Vi lägger till en ny DbContext som använder en in-memory databas istället för den riktiga databasen.
             services.AddDbContext<EducationDbContext>(options =>
-                // Vi konfigurerar DbContext att använda en in-memory databas med namnet "TestDb".
-                options.UseInMemoryDatabase("TestDb"));
+            // Vi konfigurerar DbContext att använda en in-memory databas med namnet "TestDb".
+            options.UseInMemoryDatabase("TestDb"));
+            services.AddScoped<IEducationDbContext>(sp =>
+            sp.GetRequiredService<EducationDbContext>());
         });
     }
 }

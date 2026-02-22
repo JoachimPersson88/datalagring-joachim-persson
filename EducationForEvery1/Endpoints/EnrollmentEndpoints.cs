@@ -1,4 +1,5 @@
-﻿using EducationForEvery1.Domain.Entities;
+﻿using EducationForEvery1.Application.Enrollments;
+using EducationForEvery1.Domain.Entities;
 using EducationForEvery1.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,50 +12,19 @@ public static class EnrollmentEndpoints
         // ============================================
         // POST - Registrera en student till ett kurstillfälle
         // ============================================
-        app.MapPost("/enrollments", async (EducationDbContext db, EnrollmentCreateDto dto) =>
+        app.MapPost("/enrollments", async (EnrollStudent useCase, EnrollStudentRequest dto) =>
         {
-            // Kontroll: Student finns?
-            var studentExists = await db.Students.AnyAsync(s => s.Id == dto.StudentId);
-            if (!studentExists) return Results.BadRequest($"StudentId {dto.StudentId} finns inte.");
+            var result = await useCase.HandleAsync(dto);
 
-            // Kontroll: CourseInstance finns?
-            var instance = await db.CourseInstances
-                .Where(ci => ci.Id == dto.CourseInstanceId)
-                .Select(ci => new { ci.Id, ci.Capacity })
-                .FirstOrDefaultAsync();
+            if (result.Success)
+                return Results.Created($"/enrollments/{result.Enrollment!.Id}", result.Enrollment);
 
-            if (instance is null) return Results.BadRequest($"CourseInstanceId {dto.CourseInstanceId} finns inte.");
-
-            // Kontroll: redan registrerad?
-            var alreadyEnrolled = await db.Enrollments.AnyAsync(e =>
-                e.StudentId == dto.StudentId &&
-                e.CourseInstanceId == dto.CourseInstanceId &&
-                e.Status == EnrollmentStatus.Active);
-
-            if (alreadyEnrolled) return Results.Conflict("Studenten är redan registrerad på detta kurstillfälle.");
-
-            // Kontroll: plats kvar?
-            var activeCount = await db.Enrollments.CountAsync(e =>
-                e.CourseInstanceId == dto.CourseInstanceId &&
-                e.Status == EnrollmentStatus.Active);
-
-            if (activeCount >= instance.Capacity)
-                return Results.Conflict("Kurstillfället är fullt.");
-
-            // Skapa registreringen
-            var enrollment = new Enrollment(dto.StudentId, dto.CourseInstanceId);
-
-            db.Enrollments.Add(enrollment);
-            await db.SaveChangesAsync();
-
-            return Results.Created($"/enrollments/{enrollment.Id}", new
+            return result.StatusCode switch
             {
-                enrollment.Id,
-                enrollment.StudentId,
-                enrollment.CourseInstanceId,
-                enrollment.EnrolledAtUtc,
-                Status = enrollment.Status.ToString()
-            });
+                400 => Results.BadRequest(result.Error),
+                409 => Results.Conflict(result.Error),
+                _ => Results.Problem(result.Error)
+            };
         });
 
         // ============================================
