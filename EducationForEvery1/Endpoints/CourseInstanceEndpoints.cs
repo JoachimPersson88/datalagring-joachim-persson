@@ -38,6 +38,11 @@ public static class CourseInstanceEndpoints
             return item is null ? Results.NotFound() : Results.Ok(item);
         });
 
+        app.MapDelete("/course-instances/{id:int}", async (DeleteCourseInstance useCase, int id, CancellationToken ct) =>
+        {
+            var ok = await useCase.HandleAsync(id, ct);
+            return ok ? Results.NoContent() : Results.NotFound();
+        });
     }
 
     public record CourseInstanceCreateDto(
